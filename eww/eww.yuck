@@ -1,0 +1,239 @@
+(defwindow main
+  :monitor "eDP-1"
+  :geometry (geometry :x "0px"
+                      :y "0px"
+                      :width "100%"
+                      :height "20px"
+                      :anchor "top center")
+  :stacking "fg"
+  :exclusive true
+  :focusable false
+  (mainbar))
+
+(defwindow alt
+  :monitor "HDMI-A-1"
+  :geometry (geometry :x "0px"
+                      :y "0px"
+                      :width "100%"
+                      :height "20px"
+                      :anchor "top center")
+  :stacking "fg"
+  :exclusive true
+  :focusable false
+  (altbar))
+
+(defwindow calwindow
+  :monitor "HDMI-A-1"
+  :geometry (geometry :x "0px"
+                      :y "10px"
+                      :width "240px"
+                      :height "160px"
+                      :anchor "top center")
+  :stacking "fg"
+  :exclusive false
+  :focusable false
+  (cal))
+
+(defwidget cal[]
+  (box :class {night ? "night" : "day"}
+       :orientation "horizontal"
+    (calendar :class "cal"
+              :day cal-day
+              :month cal-month
+              :year cal-year)))
+(defpoll cal-day :interval "12h" "date +%d")
+(defpoll cal-month :interval "12h" "date +%m")
+(defpoll cal-year :interval "12h" "date +%Y")
+
+(defwidget mainbar[]
+  (box :class {night ? "night" : "day"}
+       :space-evenly true
+    (leftbar)
+    (centerbar)
+    (rightbar)))
+
+(defwidget altbar[]
+  (box :class {night ? "night" : "day"}
+       :space-evenly true
+    (leftbar-alt)
+    (centerbar)
+    (rightbar)))
+
+(defwidget leftbar[]
+  (box :class "left-bar"
+       :space-evenly false
+       :halign "start"
+       :spacing 10
+    (workspaces :workspaces workspaces)
+    (resize :resize resize)))
+
+(defwidget leftbar-alt[]
+  (box :class "left-bar"
+       :space-evenly false
+       :halign "start"
+       :spacing 10
+    (workspaces-alt :workspaces-alt workspaces-alt)
+    (resize :resize resize)))
+
+(defwidget centerbar[]
+  (box :class "center-bar"
+       :space-evenly false
+       :halign "center"
+    (launcher)
+    (timebutton)))
+
+(defwidget rightbar[]
+  (box :class "right-bar"
+       :space-evenly false
+       :halign "end"
+       :spacing 10
+    (musicbutton)
+    (volume)
+    (brightness)
+    (battery)))
+
+(defwidget music[music]
+  (label :class "music"
+         :justify "center"
+         :limit-width 30
+         :text music))
+
+(defwidget musicbutton[]
+  (eventbox :class "musicbutton"
+            :onclick "playerctl -p mpd play-pause"
+            :onrightclick 'notify-send "$(playerctl -p mpd metadata title)" "by $(playerctl -p mpd metadata artist)" --icon="$(playerctl -p mpd metadata mpris:artUrl)"'
+    (music :music music)))
+
+(defwidget volume[]
+  (eventbox :onhover "eww update show-vol=true"
+            :onhoverlost "eww update show-vol=false"
+    (box :orientation "horizontal"
+         :halign "end"
+         :space-evenly false
+         :spacing 2
+      (revealer :transition "slideleft"
+                :reveal show-vol
+                :duration "400ms"
+        (scale :value volume-val
+               :flipped true
+               :round-digits 0
+               :max 101
+               :min 0
+               :tooltip "Volume: ${volume-val}%"
+               :onchange "amixer set Master {}%"))
+      (label :class "volume"
+             :halign "end"
+             :text volume-icon
+             :tooltip "Volume: ${volume-val}%"))))
+(defpoll volume-icon :interval "1s" "scripts/volume.sh icon")
+(defpoll volume-val :interval "1s" "scripts/volume.sh percent")
+(defvar show-vol false)
+
+(defwidget brightness[]
+  (eventbox :onhover "eww update show-bright=true"
+            :onhoverlost "eww update show-bright=false"
+    (box :orientation "horizontal"
+         :halign "end"
+         :space-evenly false
+         :spacing 2
+      (revealer :transition "slideleft"
+                :reveal show-bright
+                :duration "400ms"
+        (scale :value bright-val
+               :flipped true
+               :round-digits 0
+               :max 101
+               :min 0
+               :tooltip "Brightness: ${bright-val}%"
+               :onchange "brightnessctl s {}%"))
+      (label :class "bright"
+             :halign "end"
+             :text bright-icon
+             :tooltip "Brightness: ${bright-val}%"))))
+(defpoll bright-icon :interval "1s" "scripts/brightness.sh icon")
+(defpoll bright-val :interval "1s" "scripts/brightness.sh percent")
+(defvar show-bright false)
+
+(defwidget battery[]
+  (box :orientation "horizontal"
+       :halign "end"
+    (label :class "battery"
+           :halign "end"
+           :text battery-icon
+           :tooltip "Battery: ${battery-capacity}%")))
+(defpoll battery-icon :interval "10s" "scripts/battery.sh icon")
+(defpoll battery-capacity :interval "10s" "scripts/battery.sh percent")
+
+(defwidget time[time]
+  (box :class "time"
+       :orientation "horizontal"
+       :halign "end"
+    time))
+
+(defwidget timebutton[]
+  (eventbox :class "timebutton"
+            :onclick "eww close calwindow"
+            :onrightclick "eww open calwindow"
+    (time :time time)))
+
+(defwidget resize[resize]
+  (box :class {resize == "resize" ? "resize" : "default"}
+       :orientation "horizontal"
+       :spacing 5
+       :halign "start"
+    "resize"))
+
+(defwidget workspaces[workspaces]
+  (box :class "workspaces"
+       :orientation "horizontal"
+       :space-evenly false
+       :spacing 5
+       :halign "start"
+    (for entry in workspaces
+      (button :onclick 'swaymsg workspace "${entry.name}"'
+              :onrightclick 'swaymsg workspace "${entry.name}"'
+              :class {entry.focused ? "focused" : "unfocused"}
+        `${entry.focused ? "▪" : "▫"} ${entry.name}`))))
+
+(defwidget workspaces-alt[workspaces-alt]
+  (box :class "workspaces"
+       :orientation "horizontal"
+       :space-evenly false
+       :spacing 5
+       :halign "start"
+    (for entry in workspaces-alt
+      (button :onclick 'swaymsg workspace "${entry.name}"'
+              :onrightclick 'swaymsg workspace "${entry.name}"'
+              :class {entry.focused ? "focused" : "unfocused"}
+        `${entry.focused ? "▪" : "▫"} ${entry.name}`))))
+
+(defwidget launcher[]
+  (eventbox :class "launcher"
+            :onclick "eww close calwindow"
+            :onrightclick "eww open calwindow"
+    (catgif)))
+
+(defwidget catgif[]
+  (image :class "cat-gif"
+         :halign "start"
+         :path "/home/notanyone/.config/eww/assets/cat.gif"
+         :image-height 32
+         :image-width 32))
+
+(deflisten music :initial ""
+  `~/.config/eww/scripts/music.sh`)
+
+(deflisten workspaces :initial ""
+  `~/.config/eww/scripts/listen-workspaces.sh`)
+
+(deflisten workspaces-alt :initial ""
+  `~/.config/eww/scripts/listen-workspaces-alt.sh`)
+
+(deflisten resize :initial ""
+  `~/.config/eww/scripts/resize.sh`)
+
+(defpoll time :interval "1s"
+  `echo "󰃭 $(date +"%a %d/%m/%y") 󰥔 $(date +"%R")"`)
+
+(defpoll night :interval "300s"
+  `~/.config/eww/scripts/time-detector.sh`)

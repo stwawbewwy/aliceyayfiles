@@ -1,0 +1,134 @@
+* {
+  font-family: "Cozette";
+  font-size: 11px;
+}
+
+scale trough {
+  min-width: 80px;
+  min-height: 5px;
+}
+
+scale trough highlight {
+  background-color: #f3f2ed;
+}
+
+scale slider {
+  background: transparent;
+  border: none;
+}
+
+.day {
+  $background: #1f1d11;
+  $focused-background: #b97d3e;
+  $text: #e6c99d;
+
+  background-color: $background;
+
+  .main-bar {
+    background-color: transparent;
+  }
+
+  .left-bar, .center-bar, .right-bar {
+    background-color: $background;
+    color: $text;
+  }
+
+  .cal {
+    background-color: $background;
+    color: $text;
+  }
+
+  calendar:selected {
+    background-color: $focused-background;
+    color: $background;
+  }
+
+  calendar:indeterminate {
+    color: $background;
+  }
+
+  .music {
+    padding: 0 0 0 10px;
+  }
+
+  .time {
+    padding: 0 10px 0 10px;
+  }
+
+  .battery {
+    padding: 0 10px 0 0;
+  }
+
+  .workspaces button {
+    border-radius: 0;
+  }
+
+  .workspaces button:hover, .focused {
+    background-color: $focused-background;
+    color: $background;
+  }
+
+  .unfocused {
+    background-color: $background;
+    color: $text;
+  }
+
+  .resize {
+    background-color: $background;
+    color: $text;
+    padding: 0 10px 0 10px;
+  }
+
+  .default {
+    opacity: 0;
+  }
+}
+
+.night {
+  $background: #000000;
+  $focused-background: #50a7d3;
+  $text: #01ffff;
+
+  background-color: $background;
+
+  .left-bar, .center-bar, .right-bar {
+    background-color: $background;
+    color: $text;
+  }
+
+  .music {
+    padding: 0 0 0 10px;
+  }
+
+  .time {
+    padding: 0 10px 0 10px;
+  }
+
+  .battery {
+    padding: 0 10px 0 0;
+  }
+
+  .workspaces button {
+    border-radius: 0;
+  }
+
+  .workspaces button:hover, .focused {
+    background-color: $focused-background;
+    color: $background;
+  }
+
+  .unfocused {
+    background-color: $background;
+    color: $text;
+  }
+
+  .resize {
+    background-color: $background;
+    color: $text;
+    padding: 0 10px 0 10px;
+  }
+
+  .default {
+    opacity: 0;
+  }
+}
